@@ -1,6 +1,10 @@
 """The user's notes on a task or a project: corrections and context the hourly check must follow.
 
-Usage (the app runs these; the refresh agent can't, so only the user writes notes):
+Notes are the user's own words. Only the app writes them, and it marks its calls with
+WORK_BOARD_NOTE_WRITER=app; without that this script refuses. Agents (the hourly check, or any
+chat agent editing the board) never add, edit or remove a note, even when asked to keep a task open.
+
+Usage (the app runs these):
   python3 -I notes.py add task|project KEY TEXT    prints {"id": N}
   python3 -I notes.py add event EVENT_ID TEXT      a note on one history row, kept with that row's task
   python3 -I notes.py edit ID TEXT
@@ -13,6 +17,7 @@ A removed note keeps its row (removed_at set) and drops out of the board and the
 from pathlib import Path
 import datetime
 import json
+import os
 import sqlite3
 import sys
 
@@ -21,6 +26,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 import config
 
 MAX_LEN = 2000
+REFUSAL = ("Notes are the user's own words, written only from the Work Board app. "
+           "Agents never add, edit or remove them.")
 # How much of a note a history line quotes.
 QUOTE_LEN = 160
 
@@ -107,6 +114,8 @@ def remove(db, note_id):
 
 
 def main():
+    if os.environ.get("WORK_BOARD_NOTE_WRITER") != "app":
+        sys.exit(REFUSAL)
     args = sys.argv[1:]
     db = sqlite3.connect(config.DB)
     try:

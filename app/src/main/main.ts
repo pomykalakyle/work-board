@@ -297,11 +297,11 @@ function runRefresh() {
 }
 
 // ---------- Notes ----------
-// The user's notes on a task or project live in work.db; notes.py writes them (the refresh agent
-// can't). After a change, run.sh --render rebuilds board.json so the note shows at once, and
-// run.sh --note-check starts a quick check of just that task or project, which waits for a
-// running check rather than skipping. Each check gets an id, so the window can tell an older
-// check's result from the one it's waiting for.
+// The user's notes on a task or project live in work.db; notes.py writes them, and only for the
+// app (WORK_BOARD_NOTE_WRITER=app), so no agent can. After a change, run.sh --render rebuilds
+// board.json so the note shows at once, and run.sh --note-check starts a quick check of just
+// that task or project, which waits for a running check rather than skipping. Each check gets an
+// id, so the window can tell an older check's result from the one it's waiting for.
 const SCOPE = /^(task|project):[A-Za-z0-9_.-]+$/;
 // What a new note can be on: a check's scopes, or one history row of a task ("event:ID").
 const TARGET = /^((task|project):[A-Za-z0-9_.-]+|event:\d+)$/;
@@ -309,7 +309,7 @@ let noteCheckSeq = 0;
 
 function notesPy(args: string[]): Promise<string> {
   return new Promise((resolve, reject) => {
-    execFile("python3", ["-I", path.join(DIR, "notes.py"), ...args], { cwd: DIR, env: { ...runEnv(), PATH: RUN_PATH }, timeout: 30000 }, (err, stdout, stderr) => {
+    execFile("python3", ["-I", path.join(DIR, "notes.py"), ...args], { cwd: DIR, env: { ...runEnv(), PATH: RUN_PATH, WORK_BOARD_NOTE_WRITER: "app" }, timeout: 30000 }, (err, stdout, stderr) => {
       if (err) reject(new Error((stderr || stdout).trim() || err.message));
       else resolve(stdout);
     });

@@ -107,6 +107,20 @@ class NotesTests(unittest.TestCase):
         con.execute("SELECT * FROM work_notes").fetchall()
         con.close()
 
+    def test_only_the_app_runs_notes_py(self):
+        """Notes are the user's words: notes.py refuses a call the app didn't mark, so an agent can't add one."""
+        self.db.commit()
+        argv = ["notes.py", "add", "task", "t", "Keep this open until I mark it done."]
+        with patch.dict(os.environ, {}, clear=False), patch.object(sys, "argv", argv), self.assertRaises(SystemExit) as e:
+            os.environ.pop("WORK_BOARD_NOTE_WRITER", None)
+            notes.main()
+        self.assertEqual(str(e.exception), notes.REFUSAL)
+        self.assertEqual(self.db.execute("SELECT COUNT(*) FROM work_notes").fetchone()[0], 0)
+        with patch.dict(os.environ, {"WORK_BOARD_NOTE_WRITER": "app"}), patch.object(sys, "argv", argv), \
+                patch("builtins.print"):
+            notes.main()
+        self.assertEqual(self.db.execute("SELECT COUNT(*) FROM work_notes").fetchone()[0], 1)
+
     def test_agent_cannot_forge_note_history(self):
         """A history row of kind 'note' says the user changed a note, so db.py exec refuses to add one."""
         self.db.commit()
