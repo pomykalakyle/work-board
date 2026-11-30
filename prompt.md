@@ -37,8 +37,6 @@ Steps:
 2. Bring the board up to date. Two jobs, both every run:
  - Catch everything new for the user since the last refresh. Always check direct pings: DMs, group DMs and messages that mention the user. Then look further: other asks of the user, re-pings and "any update?" follow-ups, customers reporting problems, answers to blocked tasks, decisions, promises the user made ("will do", "I'll get back to you"), and new threads, PRs or issues that should be tasks.
  - Make sure every open and blocked task still matches its sources. The board's own notes can be stale: when a task's status, next step or reasons could have changed, go back to the threads, PRs and docs behind it, read them to the end, and note who spoke last. A quiet thread can still show that a next step is already done or no longer right.
- - Before keeping an ask for a deliverable open (docs, a write-up, details, a test), check whether the user already made it: docs or code in their own PRs, or a link they shared anywhere. If it exists, the task is done, even if the user never replied in the thread that asked.
- - A next step is something someone asked of the user, or the user's own work. Never invent one, such as reviewing a teammate's PR that has no review request and nobody asked the user to review. If the user's part is finished and they're waiting on someone, the task is 'blocked' on that person.
  Read whatever you need to be sure, in any order: whole threads, older messages, linked threads, PRs and docs. What's available:
 {{SOURCES}}
 3. Update work_tasks with db.py exec using INSERT ... ON CONFLICT(task_key) DO UPDATE (at most 6 rows per statement).
