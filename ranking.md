@@ -62,12 +62,12 @@ When your team expects an answer, and how lateness shows up, come from your pref
 
 ## Effort
 
-How long it takes.
+What the next step takes: time or focus, whichever is harder. A 20-minute review of a tricky change is a 3, not a 1.
 
 | Level | Summary |
 |---|---|
-| 5 | A week or more |
-| 4 | 2 to 3 days |
-| 3 | About a day |
-| 2 | Half a day |
-| 1 | Under an hour |
+| 5 | More than a day, so split it |
+| 4 | About a day of hard focus |
+| 3 | A few hours of focused work, or a short but hard task |
+| 2 | Under an hour, light focus |
+| 1 | Minutes, no real thinking, like a quick reply |
